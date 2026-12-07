@@ -2,7 +2,13 @@
 
 An unofficial, modern remote-control app for the **Sony Alpha A7 III** (and other PlayMemories-era Alpha bodies), built with **Flutter**.
 
-## Features (v0.1.0)
+## Features (v0.1.1)
+
+- **Multi-brand architecture**: `CameraTransport` interface with pluggable protocols
+  - Sony Alpha / Cyber-shot / RX / ZV (2018–2021) — Wi-Fi legacy Camera Remote API
+  - Fujifilm X / GFX — Wi-Fi HTTP API
+  - Canon / Nikon / Sony 1st gen / Sony 2021+ — USB PTP/CR-SDK (native plugin stub, coming soon)
+- Camera model registry with per-model capability badges
 
 - Wi-Fi remote connection via the Sony Camera Remote API (HTTP/JSON on `192.168.122.1:8080`)
 - Live View (MJPEG stream) with real-time preview
@@ -26,6 +32,10 @@ flutter build apk --release
 # Linux desktop / AppImage
 flutter build linux --release
 ```
+
+## Versioning
+
+Releases follow `x.y.z` — **every release increments z** (0.1.1 → 0.1.2 → …). Tags are `v0.1.x`.
 
 ## Architecture
 
