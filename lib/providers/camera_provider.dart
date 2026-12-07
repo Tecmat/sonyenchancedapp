@@ -5,6 +5,7 @@ import '../models/camera_info.dart';
 import '../models/supported_camera.dart';
 import '../services/camera_transport.dart';
 import '../services/fujifilm_camera_api.dart';
+import '../services/generic_wifi_api.dart';
 import '../services/legacy_camera_api.dart';
 import '../services/liveview_service.dart';
 import '../services/native_usb_transport.dart';
@@ -42,6 +43,10 @@ class CameraProvider extends ChangeNotifier {
         return LegacyCameraApi(host: host);
       case CameraProtocol.fujifilmWifi:
         return FujifilmCameraApi(host: host);
+      case CameraProtocol.panasonicWifi:
+        return PanasonicWifiApi(host: host);
+      case CameraProtocol.omSystemWifi:
+        return OmSystemWifiApi(host: host);
       case CameraProtocol.crSdkNative:
         return NativeUsbTransport(protocol: CameraProtocol.crSdkNative);
       case CameraProtocol.usbPtp:
@@ -92,6 +97,8 @@ class CameraProvider extends ChangeNotifier {
     switch (protocol) {
       case CameraProtocol.legacyWifi: return LegacyCameraApi.defaultCameraIp;
       case CameraProtocol.fujifilmWifi: return FujifilmCameraApi.defaultCameraIp;
+      case CameraProtocol.panasonicWifi: return '192.168.1.1';
+      case CameraProtocol.omSystemWifi: return '192.168.1.1';
       case CameraProtocol.crSdkNative:
       case CameraProtocol.usbPtp: return 'usb';
     }

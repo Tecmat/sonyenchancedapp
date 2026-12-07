@@ -22,6 +22,8 @@ class _ConnectScreenState extends State<ConnectScreen> {
     switch (p) {
       case CameraProtocol.legacyWifi: return LegacyCameraApi.defaultCameraIp;
       case CameraProtocol.fujifilmWifi: return FujifilmCameraApi.defaultCameraIp;
+      case CameraProtocol.panasonicWifi: return '192.168.1.1';
+      case CameraProtocol.omSystemWifi: return '192.168.1.1';
       case CameraProtocol.crSdkNative:
       case CameraProtocol.usbPtp: return 'usb';
     }
@@ -55,7 +57,7 @@ class _ConnectScreenState extends State<ConnectScreen> {
               ),
               const SizedBox(height: 6),
               Text(
-                'Multi-brand camera remote — v0.1.1',
+                'Multi-brand camera remote — v0.1.2',
                 textAlign: TextAlign.center,
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: Colors.white54),
               ),
@@ -67,19 +69,12 @@ class _ConnectScreenState extends State<ConnectScreen> {
                   prefixIcon: Icon(Icons.devices),
                   border: OutlineInputBorder(),
                 ),
-                items: [
-                  const DropdownMenuItem(
-                    value: CameraProtocol.legacyWifi,
-                    child: Text('Sony Alpha / Cyber-shot (Wi-Fi)'),
-                  ),
-                  const DropdownMenuItem(
-                    value: CameraProtocol.fujifilmWifi,
-                    child: Text('Fujifilm X / GFX (Wi-Fi)'),
-                  ),
-                  const DropdownMenuItem(
-                    value: CameraProtocol.usbPtp,
-                    child: Text('Canon / Nikon / Sony 1st gen (USB)'),
-                  ),
+                items: const [
+                  DropdownMenuItem(value: CameraProtocol.legacyWifi, child: Text('Sony Alpha / Cyber-shot (Wi-Fi)')),
+                  DropdownMenuItem(value: CameraProtocol.fujifilmWifi, child: Text('Fujifilm X / GFX (Wi-Fi)')),
+                  DropdownMenuItem(value: CameraProtocol.panasonicWifi, child: Text('Panasonic Lumix (Wi-Fi)')),
+                  DropdownMenuItem(value: CameraProtocol.omSystemWifi, child: Text('OM System / Olympus (Wi-Fi)')),
+                  DropdownMenuItem(value: CameraProtocol.usbPtp, child: Text('Canon / Nikon / Sony 1st gen (USB)')),
                 ],
                 onChanged: (v) {
                   if (v == null) return;
