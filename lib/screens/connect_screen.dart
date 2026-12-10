@@ -57,7 +57,7 @@ class _ConnectScreenState extends State<ConnectScreen> {
               ),
               const SizedBox(height: 6),
               Text(
-                'Multi-brand camera remote — v0.1.2',
+                'Multi-brand camera remote — v0.1.4',
                 textAlign: TextAlign.center,
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: Colors.white54),
               ),

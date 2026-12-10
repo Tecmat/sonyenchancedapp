@@ -1,15 +1,22 @@
+import 'dart:io';
 import 'package:flutter/services.dart';
 import '../models/camera_event.dart';
 import '../models/camera_info.dart';
 import 'camera_transport.dart';
+import 'gphoto2_ffi.dart';
 
 class NativeUsbTransport implements CameraTransport {
   static const MethodChannel _channel = MethodChannel('com.tecmat.sonyenhancedapp/usb_ptp');
 
   final CameraProtocol _protocol;
+  GPhoto2? _gphoto;
 
   NativeUsbTransport({CameraProtocol protocol = CameraProtocol.usbPtp})
-      : _protocol = protocol;
+      : _protocol = protocol {
+    if (Platform.isLinux || Platform.isMacOS) {
+      _gphoto = GPhoto2.tryLoad();
+    }
+  }
 
   @override
   CameraProtocol get protocol => _protocol;
@@ -17,7 +24,7 @@ class NativeUsbTransport implements CameraTransport {
   @override
   String get host => 'usb';
 
-  bool get available => false;
+  bool get ffiAvailable => _gphoto != null;
 
   Future<T?> _invoke<T>(String method, [Map<String, dynamic>? args]) async {
     try {
@@ -30,22 +37,27 @@ class NativeUsbTransport implements CameraTransport {
   }
 
   @override
-  Future<bool> ping() async => (await _invoke<bool>('ping')) ?? false;
+  Future<bool> ping() async {
+    if (_gphoto != null) return _gphoto!.ping();
+    return (await _invoke<bool>('ping')) ?? false;
+  }
 
   @override
   Future<CameraInfo> getCameraInfo() async {
+    if (_gphoto != null) {
+      final model = await _gphoto!.getModelName();
+      return CameraInfo(modelName: model, apiVersion: 'ptp/gphoto2', availableApis: const ['capture', 'list']);
+    }
     final model = await _invoke<String>('getModel');
-    return CameraInfo(
-      modelName: model ?? 'USB Camera',
-      apiVersion: 'ptp',
-      availableApis: const [],
-    );
+    return CameraInfo(modelName: model ?? 'USB Camera', apiVersion: 'ptp', availableApis: const []);
   }
 
   @override
   Future<String> startLiveview() async {
     final url = await _invoke<String>('startLiveview');
-    if (url == null) throw UnimplementedError('Native USB plugin not installed');
+    if (url == null) {
+      throw UnimplementedError('Liveview via USB requires camera-specific driver; capture-only mode active');
+    }
     return url;
   }
 
@@ -54,6 +66,11 @@ class NativeUsbTransport implements CameraTransport {
 
   @override
   Future<List<String>> takePicture() async {
+    if (_gphoto != null) {
+      await _gphoto!.takePicture();
+      final files = await _gphoto!.listFiles();
+      return files.isNotEmpty ? [files.last] : [];
+    }
     final urls = await _invoke<List<dynamic>>('takePicture');
     return urls?.map((e) => e.toString()).toList() ?? [];
   }
@@ -69,6 +86,7 @@ class NativeUsbTransport implements CameraTransport {
 
   @override
   Future<List<String>> getContentList() async {
+    if (_gphoto != null) return _gphoto!.listFiles();
     final list = await _invoke<List<dynamic>>('getContentList');
     return list?.map((e) => e.toString()).toList() ?? [];
   }

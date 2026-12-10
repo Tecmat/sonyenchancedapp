@@ -65,18 +65,13 @@ class CameraProvider extends ChangeNotifier {
     final resolvedHost = host ?? _defaultHostFor(protocol);
     _transport = createTransport(protocol, resolvedHost);
 
-    if (!protocol.isWifi) {
-      _status = ConnectionStatus.usbRequired;
-      _errorMessage = 'This model requires a USB connection (native PTP plugin). Wi-Fi remote is not available on ${_transport!.protocol.label}.';
-      notifyListeners();
-      return false;
-    }
-
     try {
       final alive = await _transport!.ping();
       if (!alive) {
-        _status = ConnectionStatus.error;
-        _errorMessage = 'Camera not reachable at $resolvedHost. Join the camera Wi-Fi network first.';
+        _status = protocol.isWifi ? ConnectionStatus.error : ConnectionStatus.usbRequired;
+        _errorMessage = protocol.isWifi
+            ? 'Camera not reachable at $resolvedHost. Join the camera Wi-Fi network first.'
+            : 'No USB camera detected. Connect the camera via USB and power it on (gphoto2/libgphoto2 required on Linux).';
         notifyListeners();
         return false;
       }
